@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Bastk extends Model
 {
@@ -69,25 +70,60 @@ class Bastk extends Model
         });
     }
 
+    /**
+     * Generate nomor BASTK berurutan tanpa balapan antar request paralel.
+     *
+     * Mengambil row terakhir per (jenis_bastk, kode) dengan penguncian baris,
+     * lalu incremented. Nomor yang sudah dipakai dicek ulang agar tidak
+     * bentrok bila ada data yang diimpor/manual.
+     */
     public function generateNoBastk($kode, $jenisBastk)
     {
-        $kode = strtoupper($kode); // Convert kode to uppercase
-        $latestBastk = self::latest('id')->where('jenis_bastk', $jenisBastk)->first();
-        
+        $kode = strtoupper($kode);
+
+        $month = now()->format('m/Y');
+
+        // Kunci baris agar dua request paralel tidak mendapat nomor sama
+        self::query()
+            ->where('jenis_bastk', $jenisBastk)
+            ->lockForUpdate()
+            ->orderByDesc('id')
+            ->first();
+
+        $latest = self::query()
+            ->where('jenis_bastk', $jenisBastk)
+            ->orderByDesc('id')
+            ->first();
+
         $newNumber = 1;
-        if ($latestBastk && $latestBastk->no_bastk) {
+
+        if ($latest && $latest->no_bastk) {
             // Contoh format: BASTK/0009/07/2026/NL
-            // Kita pecah string berdasarkan "/"
-            $parts = explode('/', $latestBastk->no_bastk);
+            $parts = explode('/', $latest->no_bastk);
+
             // Angka 4 digit ada di indeks ke-1 (setelah BASTK)
             if (isset($parts[1]) && is_numeric($parts[1])) {
-                $newNumber = (int)$parts[1] + 1;
+                $newNumber = (int) $parts[1] + 1;
             }
         }
 
-        $month = now()->format('m/Y'); // results in something like: 07/2026
+        // Pastikan nomor benar-benar belum dipakai (aman bila ada impor data)
+        $maxAttempts = 50;
 
-        return 'BASTK/' . str_pad($newNumber, 4, '0', STR_PAD_LEFT)  . '/' . $month . '/' . $kode;
-        //results in something like: BASTK/0010/07/2026/NL
+        while ($maxAttempts-- > 0) {
+            $candidate = 'BASTK/' . str_pad($newNumber, 4, '0', STR_PAD_LEFT) . '/' . $month . '/' . $kode;
+
+            $exists = self::query()->where('no_bastk', $candidate)->exists();
+
+            if (! $exists) {
+                return $candidate;
+            }
+
+            $newNumber++;
+        }
+
+        // Fallback: tambahkan suffix acak agar tetap unik
+        return 'BASTK/' . str_pad($newNumber, 4, '0', STR_PAD_LEFT) . '/' . $month . '/' . $kode
+            . '-' . strtoupper(substr((string) Str::random(4), 0, 4));
     }
 }

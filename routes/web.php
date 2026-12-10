@@ -53,8 +53,21 @@ Route::prefix('public')->name('reimbursement.')->group(function () {
     });
 
 Route::prefix('public/bastk')->name('bastk.')->group(function () {
-    Route::get('/create', [PublicBastkController::class, 'create'])->name('create');
-    Route::post('/store', [PublicBastkController::class, 'store'])->middleware('throttle:10,1')->name('store');
+    Route::get('/create', [PublicBastkController::class, 'create'])
+        ->middleware('publicform:create')
+        ->name('create');
+    Route::get('/success', [PublicBastkController::class, 'success'])
+        ->middleware('publicform:create')
+        ->name('success');
+    Route::get('/search/users', [PublicBastkController::class, 'searchUsers'])
+        ->middleware('publicform:search')
+        ->name('search-users');
+    Route::get('/search/units', [PublicBastkController::class, 'searchUnits'])
+        ->middleware('publicform:search')
+        ->name('search-units');
+    Route::post('/store', [PublicBastkController::class, 'store'])
+        ->middleware('publicform:store')
+        ->name('store');
 });
 
 Route::prefix('public')->name('public.')->group(function () {

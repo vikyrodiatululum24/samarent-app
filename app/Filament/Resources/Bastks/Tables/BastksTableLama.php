@@ -22,6 +22,8 @@ class BastksTableLama
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
+            ->paginated([10, 25, 50, 100])
             ->columns([
                 TextColumn::make('no_bastk')
                     ->label('No BASTK')
@@ -70,6 +72,12 @@ class BastksTableLama
                     ->searchable()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('createdBy.name')
+                    ->label('Dibuat Oleh')
+                    ->placeholder('-')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: false),
                 TextColumn::make('created_at')
                     ->label('Dibuat Pada')
                     ->dateTime()

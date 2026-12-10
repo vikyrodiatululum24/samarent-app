@@ -5,6 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\SetSecurityHeaders;
 use App\Http\Middleware\TrustProxies;
+use App\Http\Middleware\PublicFormSecurity;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->append(TrustProxies::class);
         $middleware->append(SetSecurityHeaders::class);
+
+        // Alias untuk form publik (tanpa login)
+        $middleware->alias([
+            'publicform' => PublicFormSecurity::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

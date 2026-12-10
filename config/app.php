@@ -135,4 +135,54 @@ return [
 
     'reimbursement_token' => env('REIMBURSEMENT_TOKEN', 'reimbursement2026'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | BASTK Token
+    |--------------------------------------------------------------------------
+    |
+    | Token untuk mengakses form BASTK publik (tanpa login) di /public/bastk.
+    | Mengikuti pola yang sama dengan reimbursement token.
+    |
+    */
+
+    'bastk_token' => env('BASTK_TOKEN', ''),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Form Security
+    |--------------------------------------------------------------------------
+    |
+    | Konfigurasi keamanan untuk form publik (BASTK & reimbursement) yang
+    | diakses tanpa login. Form publik wajib memakai token acak yang kuat;
+    | token default kosong akan ditolak oleh middleware.
+    |
+    */
+
+    'public_form' => [
+        // Minimal panjang token yang dianggap aman.
+        // Turunkan hanya kalau token memang dibuat acak & hanya untuk form internal.
+        'min_token_length' => (int) env('PUBLIC_FORM_MIN_TOKEN_LENGTH', 24),
+
+        // Header yang dipakai untuk menyimpan token di session/flash
+        'token_session_key' => 'public_form_token',
+
+        // Masa berlaku token (menit). 0 = tidak kedaluwarsa.
+        'token_ttl' => (int) env('PUBLIC_FORM_TOKEN_TTL', 0),
+
+        // Rate limit (request per menit) per endpoint publik
+        'rate_limits' => [
+            'search'  => (int) env('PUBLIC_FORM_SEARCH_RATE', 30),
+            'store'   => (int) env('PUBLIC_FORM_STORE_RATE', 5),
+            'create'  => (int) env('PUBLIC_FORM_CREATE_RATE', 30),
+        ],
+
+        // Batas minimal durasi form diisi sebelum boleh disubmit (detik).
+        // Mencegah bot yang langsung POST tanpa membaca form.
+        'min_fill_seconds' => (int) env('PUBLIC_FORM_MIN_FILL_SECONDS', 3),
+
+        // Nama field honeypot (bot isi diam-diam, manusia tidak)
+        'honeypot_field' => 'website_url',
+    ],
+
+
 ];

@@ -20,7 +20,8 @@ class EnsurePenjualanRole
             if ($user->role === 'admin_jual' || $user->isSuperAdmin()) {
                 return $next($request);
             }
-            abort(403);
         }
+
+        abort(403);
     }
 }

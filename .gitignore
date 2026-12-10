@@ -4,7 +4,13 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/backups
+
 /vendor
+samarent_dump.sql
+docker-compose.yml
+Dockerfile
+import-sql.sh
 .env
 .env.backup
 .env.production

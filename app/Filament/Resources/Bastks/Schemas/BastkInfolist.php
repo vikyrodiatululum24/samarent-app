@@ -46,6 +46,9 @@ class BastkInfolist
                                 Infolists\Components\IconEntry::make('is_submitted_customer')
                                     ->label('Disubmit ke Customer')
                                     ->boolean(),
+                                Infolists\Components\TextEntry::make('createdBy.name')
+                                    ->label('Dibuat Oleh')
+                                    ->placeholder('-'),
                                 Infolists\Components\TextEntry::make('alamat')
                                     ->label('Alamat')
                                     ->columnSpanFull(),
